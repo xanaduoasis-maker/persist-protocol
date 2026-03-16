@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PERSIST Protocol v1.0 — AI Collaboration Framework</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#09090f; --surface:#0f0f1a; --surface2:#14142a;
+  --border:#1e1e3a; --border2:#2a2a4a;
+  --accent:#5b6ef5; --accent2:#8b9bff; --accent3:#c0caff;
+  --gold:#f0c060; --green:#3dffa0; --red:#ff5f7a;
+  --text:#e8e8f8; --text2:#a0a0c8; --text3:#6060a0;
+  --mono:'Space Mono',monospace;
+  --sans:'DM Sans',sans-serif;
+  --display:'Syne',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.7;overflow-x:hidden;}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:16px 48px;background:rgba(9,9,15,0.88);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);}
+.nav-logo{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--accent2);letter-spacing:.08em;}
+.nav-links{display:flex;gap:32px;}
+.nav-links a{font-size:13px;color:var(--text2);text-decoration:none;letter-spacing:.04em;transition:color .2s;}
+.nav-links a:hover{color:var(--text);}
+.nav-badge{font-family:var(--mono);font-size:11px;color:var(--green);border:1px solid var(--green);padding:4px 10px;border-radius:2px;letter-spacing:.06em;}
+
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:120px 48px 80px;position:relative;overflow:hidden;}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(91,110,245,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(91,110,245,.06) 1px,transparent 1px);background-size:60px 60px;mask-image:radial-gradient(ellipse 80% 60% at 50% 50%,black,transparent);}
+.hero-glow{position:absolute;top:20%;left:50%;transform:translateX(-50%);width:600px;height:600px;background:radial-gradient(circle,rgba(91,110,245,.12) 0%,transparent 70%);pointer-events:none;}
+.hero-eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--accent);text-transform:uppercase;margin-bottom:24px;display:flex;align-items:center;gap:12px;}
+.hero-eyebrow::before{content:'';display:block;width:32px;height:1px;background:var(--accent);}
+.hero-title{font-family:var(--display);font-size:clamp(52px,8vw,96px);font-weight:800;line-height:.95;letter-spacing:-.03em;max-width:900px;margin-bottom:8px;}
+.hero-title span{color:var(--accent2);}
+.hero-title em{font-style:normal;background:linear-gradient(135deg,#5b6ef5,#c0caff,#3dffa0);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hero-sub{font-family:var(--display);font-size:clamp(18px,3vw,28px);font-weight:400;color:var(--text2);max-width:640px;margin:24px 0 48px;line-height:1.4;}
+.hero-meta{display:flex;gap:32px;align-items:center;flex-wrap:wrap;}
+.meta-item{display:flex;flex-direction:column;gap:2px;}
+.meta-label{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:.12em;text-transform:uppercase;}
+.meta-value{font-size:15px;color:var(--text2);font-weight:500;}
+.meta-divider{width:1px;height:40px;background:var(--border2);}
+
+.section{padding:100px 48px;max-width:1200px;margin:0 auto;}
+.section-label{font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:.15em;text-transform:uppercase;margin-bottom:48px;display:flex;align-items:center;gap:16px;}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border);}
+h2{font-family:var(--display);font-size:clamp(28px,4vw,44px);font-weight:800;letter-spacing:-.02em;margin-bottom:16px;line-height:1.15;}
+.lead{font-size:18px;color:var(--text2);max-width:680px;margin-bottom:48px;line-height:1.65;}
+.text-accent{color:var(--accent2);} .text-green{color:var(--green);} .text-gold{color:var(--gold);}
+.divider{height:1px;background:var(--border);}
+
+.problem-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:48px 0;}
+.problem-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:28px;position:relative;overflow:hidden;transition:border-color .2s,transform .2s;}
+.problem-card:hover{border-color:var(--border2);transform:translateY(-2px);}
+.problem-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--red),transparent);}
+.problem-num{font-family:var(--mono);font-size:11px;color:var(--red);letter-spacing:.1em;margin-bottom:12px;}
+.problem-title{font-family:var(--display);font-size:17px;font-weight:700;margin-bottom:10px;color:var(--text);}
+.problem-desc{font-size:14px;color:var(--text2);line-height:1.6;}
+
+.compare-wrap{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border2);border:1px solid var(--border2);border-radius:12px;overflow:hidden;margin:32px 0;}
+.compare-col{background:var(--surface);padding:28px 26px;}
+.compare-col.dark{background:var(--surface2);}
+.compare-head{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:18px;padding-bottom:10px;border-bottom:2px solid;}
+.col-bad .compare-head{color:var(--red);border-color:var(--red);}
+.col-good .compare-head{color:var(--green);border-color:var(--green);}
+.compare-list{list-style:none;}
+.compare-list li{font-size:13.5px;padding:7px 0 7px 20px;border-bottom:1px solid var(--border);color:var(--text2);position:relative;}
+.compare-list li:last-child{border-bottom:none;}
+.compare-list li::before{content:'×';position:absolute;left:0;color:var(--red);font-weight:700;font-family:var(--mono);}
+.col-good .compare-list li::before{content:'✓';color:var(--green);}
+
+.steps-container{position:relative;}
+.steps-line{position:absolute;left:28px;top:0;bottom:0;width:1px;background:var(--border);}
+.step-item{display:flex;gap:32px;margin-bottom:40px;align-items:flex-start;position:relative;}
+.step-number{width:56px;height:56px;flex-shrink:0;background:var(--surface2);border:1px solid var(--border2);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--mono);position:relative;z-index:1;}
+.step-num-label{font-size:9px;color:var(--text3);letter-spacing:.1em;}
+.step-num-val{font-size:18px;font-weight:700;color:var(--accent2);}
+.step-active .step-number{background:rgba(91,110,245,.15);border-color:var(--accent);}
+.step-content{flex:1;padding-top:8px;}
+.step-title{font-family:var(--display);font-size:19px;font-weight:700;color:var(--text);margin-bottom:8px;}
+.step-tag{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--gold);background:rgba(240,192,96,.1);border:1px solid rgba(240,192,96,.25);padding:2px 8px;border-radius:3px;margin-bottom:12px;}
+.step-desc{font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:14px;}
+.step-example{background:var(--surface2);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:16px 20px;font-family:var(--mono);font-size:12px;color:var(--accent3);line-height:1.75;}
+.step-example .comment{color:var(--text3);} .step-example .kw{color:var(--green);} .step-example .val{color:var(--gold);}
+
+.trigger-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin:40px 0;}
+.trigger-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px 28px;transition:border-color .2s;}
+.trigger-card:hover{border-color:var(--accent);}
+.trigger-header{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+.trigger-cmd{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--green);background:rgba(61,255,160,.08);border:1px solid rgba(61,255,160,.2);padding:4px 12px;border-radius:4px;}
+.trigger-name{font-size:13px;color:var(--text2);}
+.trigger-flow{display:flex;flex-direction:column;gap:6px;}
+.flow-item{display:flex;align-items:flex-start;gap:10px;font-size:13px;color:var(--text2);}
+.flow-num{font-family:var(--mono);font-size:11px;color:var(--accent);min-width:20px;margin-top:2px;}
+
+.folder-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:40px 0;}
+.folder-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px;text-align:center;transition:all .2s;}
+.folder-card:hover{border-color:var(--accent);transform:translateY(-2px);}
+.folder-icon{font-size:28px;margin-bottom:8px;}
+.folder-code{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--accent2);margin-bottom:4px;}
+.folder-name{font-size:12px;color:var(--text3);}
+.folder-rule{font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:8px;line-height:1.5;}
+
+.handover-list{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:32px 0;}
+.handover-item{display:flex;gap:16px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px 20px;}
+.handover-idx{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--border2);flex-shrink:0;line-height:1;}
+.handover-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px;}
+.handover-desc{font-size:12px;color:var(--text3);}
+
+.customize-table{width:100%;border-collapse:collapse;margin:32px 0;font-size:14px;}
+.customize-table th{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--text3);text-transform:uppercase;padding:12px 20px;text-align:left;border-bottom:1px solid var(--border);background:var(--surface);}
+.customize-table td{padding:14px 20px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:top;}
+.customize-table tr:hover td{background:var(--surface);}
+.placeholder{font-family:var(--mono);font-size:12px;color:var(--gold);background:rgba(240,192,96,.08);border:1px solid rgba(240,192,96,.2);padding:2px 8px;border-radius:3px;}
+
+.rules-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:32px 0;}
+.rule-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:24px;position:relative;}
+.rule-card.critical{border-color:rgba(255,95,122,.3);background:rgba(255,95,122,.04);}
+.rule-num{font-family:var(--mono);font-size:32px;font-weight:700;color:var(--border);position:absolute;top:16px;right:20px;line-height:1;}
+.rule-text{font-size:14px;line-height:1.65;color:var(--text2);}
+.rule-text strong{color:var(--text);}
+
+.qs-box{background:linear-gradient(135deg,rgba(91,110,245,.08),rgba(61,255,160,.05));border:1px solid rgba(91,110,245,.25);border-radius:12px;padding:32px 36px;margin-top:8px;}
+.qs-label{font-family:var(--mono);font-size:11px;color:var(--accent2);letter-spacing:.12em;margin-bottom:16px;}
+.qs-code{font-family:var(--mono);font-size:13px;color:var(--accent3);line-height:2;background:var(--bg);border-radius:8px;padding:24px;border:1px solid var(--border);}
+
+.cta-section{padding:120px 48px;background:linear-gradient(180deg,transparent,rgba(91,110,245,.05),transparent);text-align:center;}
+.cta-title{font-family:var(--display);font-size:clamp(32px,5vw,56px);font-weight:800;margin-bottom:20px;letter-spacing:-.02em;}
+.cta-sub{font-size:18px;color:var(--text2);max-width:560px;margin:0 auto 48px;}
+.cta-buttons{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;}
+.btn-primary{background:var(--accent);color:white;font-family:var(--mono);font-size:13px;letter-spacing:.06em;padding:16px 32px;border-radius:8px;border:none;cursor:pointer;text-decoration:none;display:inline-block;transition:opacity .2s,transform .2s;}
+.btn-primary:hover{opacity:.85;transform:translateY(-1px);}
+.btn-secondary{background:transparent;color:var(--text2);font-family:var(--mono);font-size:13px;letter-spacing:.06em;padding:16px 32px;border-radius:8px;border:1px solid var(--border2);cursor:pointer;text-decoration:none;display:inline-block;transition:border-color .2s,color .2s;}
+.btn-secondary:hover{border-color:var(--accent2);color:var(--text);}
+.tag-pill{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;color:var(--accent2);background:rgba(91,110,245,.12);border:1px solid rgba(91,110,245,.25);padding:4px 12px;border-radius:20px;margin:4px;letter-spacing:.04em;}
+
+/* CONTACT */
+.contact-section{padding:80px 48px;max-width:1200px;margin:0 auto;}
+.contact-card{background:var(--surface);border:1px solid var(--border2);border-radius:16px;padding:48px;position:relative;overflow:hidden;}
+.contact-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--green),var(--gold));}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start;}
+.contact-left h3{font-family:var(--display);font-size:28px;font-weight:800;margin-bottom:12px;letter-spacing:-.02em;}
+.contact-left p{font-size:15px;color:var(--text2);line-height:1.7;max-width:380px;}
+.contact-links{display:flex;flex-direction:column;gap:14px;}
+.contact-item{display:flex;align-items:center;gap:16px;padding:16px 20px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;text-decoration:none;transition:border-color .2s,transform .2s;}
+.contact-item:hover{border-color:var(--accent2);transform:translateX(4px);}
+.contact-icon{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;font-family:var(--display);font-weight:800;}
+.icon-email{background:rgba(91,110,245,.2);border:1px solid rgba(91,110,245,.3);color:var(--accent2);}
+.icon-fb{background:rgba(24,119,242,.2);border:1px solid rgba(24,119,242,.3);color:#4b9cf5;}
+.icon-ig{background:rgba(225,48,108,.2);border:1px solid rgba(225,48,108,.3);color:#e1306c;}
+.icon-yt{background:rgba(255,0,0,.2);border:1px solid rgba(255,0,0,.3);color:#ff4444;}
+.contact-item-label{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:2px;}
+.contact-item-value{font-size:13.5px;color:var(--text);font-weight:500;}
+
+footer{padding:40px 48px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;}
+.footer-brand{font-family:var(--mono);font-size:12px;color:var(--text3);}
+.footer-brand strong{color:var(--text2);}
+.footer-links{display:flex;gap:24px;}
+.footer-links a{font-size:12px;color:var(--text3);text-decoration:none;transition:color .2s;}
+.footer-links a:hover{color:var(--text2);}
+
+.fade-up{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s ease;}
+.fade-up.visible{opacity:1;transform:translateY(0);}
+
+@media(max-width:768px){
+  nav{padding:16px 24px;} .nav-links{display:none;}
+  .hero{padding:100px 24px 60px;}
+  .section{padding:60px 24px;}
+  .problem-grid{grid-template-columns:1fr;}
+  .trigger-grid{grid-template-columns:1fr;}
+  .folder-grid{grid-template-columns:repeat(2,1fr);}
+  .handover-list{grid-template-columns:1fr;}
+  .rules-grid{grid-template-columns:1fr;}
+  .compare-wrap{grid-template-columns:1fr;}
+  .contact-grid{grid-template-columns:1fr;}
+  .cta-section{padding:80px 24px;}
+  .contact-section{padding:60px 24px;}
+  footer{padding:32px 24px;flex-direction:column;}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">PERSIST PROTOCOL</div>
+  <div class="nav-links">
+    <a href="#problem">Problem</a>
+    <a href="#framework">Framework</a>
+    <a href="#triggers">Commands</a>
+    <a href="#handover">Handover</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <div class="nav-badge">v1.0 — PUBLIC</div>
+</nav>
+
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-eyebrow">AI Collaboration Framework · Open Source · Free</div>
+  <h1 class="hero-title">
+    <em>PERSIST</em><br>
+    <span>Protocol</span>
+  </h1>
+  <p class="hero-sub">
+    Stop losing context. Stop repeating yourself.<br>
+    A battle-tested system for long-term AI collaboration that <strong style="color:var(--text)">actually works.</strong>
+  </p>
+  <div class="hero-meta">
+    <div class="meta-item"><span class="meta-label">Version</span><span class="meta-value">1.0 Public Release</span></div>
+    <div class="meta-divider"></div>
+    <div class="meta-item"><span class="meta-label">Released</span><span class="meta-value">March 2026</span></div>
+    <div class="meta-divider"></div>
+    <div class="meta-item"><span class="meta-label">Validated</span><span class="meta-value">28-Year Domain Expert</span></div>
+    <div class="meta-divider"></div>
+    <div class="meta-item"><span class="meta-label">Compatible</span><span class="meta-value">Claude · GPT · Gemini · Any LLM</span></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<div class="section" id="problem">
+  <div class="section-label">The Problem</div>
+  <h2>Every AI session starts<br><span class="text-accent">from zero.</span></h2>
+  <p class="lead">You've invested hours building context with an AI. You've debugged logic, aligned on architecture, settled on naming conventions. Then the session ends — and it's all gone. This is the real bottleneck.</p>
+
+  <div class="problem-grid fade-up">
+    <div class="problem-card">
+      <div class="problem-num">PAIN — 01</div>
+      <div class="problem-title">Context Evaporation</div>
+      <div class="problem-desc">Every new session forces expensive re-explanation of decisions already made. Hours lost per week.</div>
+    </div>
+    <div class="problem-card">
+      <div class="problem-num">PAIN — 02</div>
+      <div class="problem-title">Version Drift</div>
+      <div class="problem-desc">AI edits pile up without traceable history. You can't confidently audit what changed and why.</div>
+    </div>
+    <div class="problem-card">
+      <div class="problem-num">PAIN — 03</div>
+      <div class="problem-title">Decision Amnesia</div>
+      <div class="problem-desc">Architectural decisions made with AI aren't recorded. Two weeks later, nobody remembers the reasoning.</div>
+    </div>
+    <div class="problem-card">
+      <div class="problem-num">PAIN — 04</div>
+      <div class="problem-title">Silent Scope Creep</div>
+      <div class="problem-desc">Without constraints, AI helpers rewrite more than requested, breaking adjacent functionality silently.</div>
+    </div>
+    <div class="problem-card">
+      <div class="problem-num">PAIN — 05</div>
+      <div class="problem-title">Rollback Impossibility</div>
+      <div class="problem-desc">When something breaks, you can't safely undo — because nobody tracked what actually changed.</div>
+    </div>
+    <div class="problem-card">
+      <div class="problem-num">PAIN — 06</div>
+      <div class="problem-title">Session Fragmentation</div>
+      <div class="problem-desc">Switching AI models or platforms resets all collaborative history. Every migration is a clean wipe.</div>
+    </div>
+  </div>
+
+  <div class="compare-wrap fade-up">
+    <div class="compare-col col-bad">
+      <div class="compare-head">Without PERSIST</div>
+      <ul class="compare-list">
+        <li>Context rebuilt from scratch each session</li>
+        <li>No consistent file/version naming</li>
+        <li>AI makes unrequested scope changes</li>
+        <li>Decisions live only in chat history</li>
+        <li>No handover between AI sessions</li>
+        <li>Rollback is manual and painful</li>
+        <li>Protected logic gets overwritten</li>
+      </ul>
+    </div>
+    <div class="compare-col col-good dark">
+      <div class="compare-head">With PERSIST</div>
+      <ul class="compare-list">
+        <li>Session state transferred via handover doc</li>
+        <li>Versioned naming on every artifact</li>
+        <li>1 request = 1 change, no silent creep</li>
+        <li>All decisions logged with rollback points</li>
+        <li>Structured handover between any AI sessions</li>
+        <li>Rollback checkpoint defined before every change</li>
+        <li>Protected Zones declared & enforced</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<div class="section" id="framework">
+  <div class="section-label">Core Methodology</div>
+  <h2>Five phases. Every change.<br><span class="text-accent">No exceptions.</span></h2>
+  <p class="lead">The PERSIST design cycle enforces discipline at the point where most AI collaborations break down: the moment of implementation. Before any code or document changes, the AI must complete all five phases.</p>
+
+  <div class="steps-container fade-up">
+    <div class="steps-line"></div>
+    <div class="step-item step-active">
+      <div class="step-number"><span class="step-num-label">STEP</span><span class="step-num-val">S0</span></div>
+      <div class="step-content">
+        <div class="step-title">Checkpoint</div>
+        <div class="step-tag">Required · Before every change</div>
+        <div class="step-desc">Before touching anything, the AI states the current file name, version number, and rollback reference point. This makes every change auditable and reversible.</div>
+        <div class="step-example">
+<span class="comment">// S0 — Checkpoint output example</span>
+<span class="kw">Current file:</span> <span class="val">MyProject_v3_2.html</span>
+<span class="kw">Version:</span>     <span class="val">v3.2</span>
+<span class="kw">Rollback to:</span> <span class="val">MyProject_v3_1.html</span> <span class="comment">← safe fallback</span>
+<span class="kw">Protected:</span>   <span class="val">[YOUR_KEY]</span> <span class="comment">← do not modify</span>
+        </div>
+      </div>
+    </div>
+    <div class="step-item">
+      <div class="step-number"><span class="step-num-label">STEP</span><span class="step-num-val">S1</span></div>
+      <div class="step-content">
+        <div class="step-title">Context Analysis</div>
+        <div class="step-tag">Read before proposing</div>
+        <div class="step-desc">The AI reads existing code, dependencies, and architecture before proposing anything. The #1 cause of AI-generated regressions: answering without reading the file being modified. S1 makes this illegal.</div>
+      </div>
+    </div>
+    <div class="step-item">
+      <div class="step-number"><span class="step-num-label">STEP</span><span class="step-num-val">S2</span></div>
+      <div class="step-content">
+        <div class="step-title">Logical Blueprint</div>
+        <div class="step-tag">Explain before coding</div>
+        <div class="step-desc">Before writing a single line of code, the AI explains the business logic and data flow in plain text. You review and approve the approach before implementation begins.</div>
+        <div class="step-example">
+<span class="comment">// S2 — Blueprint example</span>
+<span class="kw">Proposed change:</span> Add auth token to API calls
+<span class="kw">Logic:</span>
+  1. Read token from <span class="val">[YOUR_STORAGE_KEY]</span>
+  2. Inject as Bearer header in fetch()
+  3. Handle 401 → redirect to /login
+<span class="comment">→ Awaiting your approval before implementation</span>
+        </div>
+      </div>
+    </div>
+    <div class="step-item">
+      <div class="step-number"><span class="step-num-label">STEP</span><span class="step-num-val">S3</span></div>
+      <div class="step-content">
+        <div class="step-title">Dry Run Thinking</div>
+        <div class="step-tag">Predict side effects</div>
+        <div class="step-desc">The AI predicts side effects — what else might break, what edge cases exist, what adjacent components are affected. This surfaces risks before they become bugs.</div>
+      </div>
+    </div>
+    <div class="step-item">
+      <div class="step-number"><span class="step-num-label">STEP</span><span class="step-num-val">S4</span></div>
+      <div class="step-content">
+        <div class="step-title">Implementation</div>
+        <div class="step-tag">Execute with approval</div>
+        <div class="step-desc">Only after your explicit approval does the AI implement changes. The golden rule: <strong style="color:var(--text)">1 request = 1 change.</strong> No bundling unrelated edits. Ever.</div>
+      </div>
+    </div>
+    <div class="step-item">
+      <div class="step-number"><span class="step-num-label">STEP</span><span class="step-num-val">S5</span></div>
+      <div class="step-content">
+        <div class="step-title">Syntax Validation</div>
+        <div class="step-tag">Validate before delivery</div>
+        <div class="step-desc">Before delivering any code, the AI validates syntax correctness. If validation fails, delivery is blocked. No broken code ships under this protocol.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<div class="section" id="triggers">
+  <div class="section-label">Trigger Commands</div>
+  <h2>Typed commands.<br><span class="text-green">Automated workflows.</span></h2>
+  <p class="lead">Trigger commands are keywords you type into chat that automatically execute a predefined sequence of actions. Think of them as keyboard shortcuts for your AI workflow. Replace <span style="color:var(--gold)">[YOUR_TOOL]</span> with your document system.</p>
+
+  <div class="trigger-grid fade-up">
+    <div class="trigger-card">
+      <div class="trigger-header"><span class="trigger-cmd">【HANDOVER】</span><span class="trigger-name">End-of-session transfer</span></div>
+      <div class="trigger-flow">
+        <div class="flow-item"><span class="flow-num">①</span><span>List completed tasks</span></div>
+        <div class="flow-item"><span class="flow-num">②</span><span>List in-progress tasks</span></div>
+        <div class="flow-item"><span class="flow-num">③</span><span>Save ideas to [YOUR_TOOL]</span></div>
+        <div class="flow-item"><span class="flow-num">④</span><span>Confirm Protected Zones intact</span></div>
+        <div class="flow-item"><span class="flow-num">⑤</span><span>Generate 8-item handover doc</span></div>
+        <div class="flow-item"><span class="flow-num">⑥</span><span>State first command for next session</span></div>
+      </div>
+    </div>
+    <div class="trigger-card">
+      <div class="trigger-header"><span class="trigger-cmd">【STATUS】</span><span class="trigger-name">Current project snapshot</span></div>
+      <div class="trigger-flow">
+        <div class="flow-item"><span class="flow-num">①</span><span>Fetch latest doc from [YOUR_TOOL]</span></div>
+        <div class="flow-item"><span class="flow-num">②</span><span>List active / pending tasks</span></div>
+        <div class="flow-item"><span class="flow-num">③</span><span>Output status table</span></div>
+      </div>
+    </div>
+    <div class="trigger-card">
+      <div class="trigger-header"><span class="trigger-cmd">【SESSION LOG】</span><span class="trigger-name">Visualize session history</span></div>
+      <div class="trigger-flow">
+        <div class="flow-item"><span class="flow-num">①</span><span>Fetch session records from [YOUR_TOOL]</span></div>
+        <div class="flow-item"><span class="flow-num">②</span><span>Sort chronologically</span></div>
+        <div class="flow-item"><span class="flow-num">③</span><span>Tag: done / in-progress / pending</span></div>
+        <div class="flow-item"><span class="flow-num">④</span><span>Output timeline cards</span></div>
+      </div>
+    </div>
+    <div class="trigger-card">
+      <div class="trigger-header"><span class="trigger-cmd">【IDEA SAVE】</span><span class="trigger-name">Capture & archive insights</span></div>
+      <div class="trigger-flow">
+        <div class="flow-item"><span class="flow-num">①</span><span>Extract ideas from recent conversation</span></div>
+        <div class="flow-item"><span class="flow-num">②</span><span>Apply naming: IDEA-[CAT]-[NUM]-v1_0-[DATE]</span></div>
+        <div class="flow-item"><span class="flow-num">③</span><span>Save to IDEA folder, report link</span></div>
+      </div>
+    </div>
+    <div class="trigger-card">
+      <div class="trigger-header"><span class="trigger-cmd">【VERSION CHECK】</span><span class="trigger-name">File & version integrity audit</span></div>
+      <div class="trigger-flow">
+        <div class="flow-item"><span class="flow-num">①</span><span>Confirm current filename & version</span></div>
+        <div class="flow-item"><span class="flow-num">②</span><span>Check Protected Zones for anomalies</span></div>
+        <div class="flow-item"><span class="flow-num">③</span><span>Declare rollback reference point</span></div>
+      </div>
+    </div>
+    <div class="trigger-card">
+      <div class="trigger-header"><span class="trigger-cmd">【SCENARIO】</span><span class="trigger-name">Development scenario lookup</span></div>
+      <div class="trigger-flow">
+        <div class="flow-item"><span class="flow-num">①</span><span>Fetch scenario folder from [YOUR_TOOL]</span></div>
+        <div class="flow-item"><span class="flow-num">②</span><span>Confirm active feature name</span></div>
+        <div class="flow-item"><span class="flow-num">③</span><span>Load only relevant scenarios</span></div>
+        <div class="flow-item"><span class="flow-num">④</span><span>Output summary + implementation crosscheck</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<div class="section">
+  <div class="section-label">Knowledge Architecture</div>
+  <h2>Structure your AI knowledge assets<br><span class="text-gold">like a professional knowledge base.</span></h2>
+  <p class="lead">PERSIST provides a standardized folder taxonomy for all AI-assisted documents. Every artifact has a home, a version, and a date. Nothing gets lost. Nothing is ambiguous.</p>
+  <div class="folder-grid fade-up">
+    <div class="folder-card"><div class="folder-icon">📋</div><div class="folder-code">PLAN</div><div class="folder-name">Planning & Strategy</div><div class="folder-rule">PLAN-[N]-v[VER]-[YYYYMMDD]</div></div>
+    <div class="folder-card"><div class="folder-icon">🔧</div><div class="folder-code">DEV</div><div class="folder-name">Development Docs</div><div class="folder-rule">DEV-[N]-v[VER]-[YYYYMMDD]</div></div>
+    <div class="folder-card"><div class="folder-icon">📝</div><div class="folder-code">SES</div><div class="folder-name">Session Records</div><div class="folder-rule">SES-[N]-v[VER]-[YYYYMMDD]</div></div>
+    <div class="folder-card"><div class="folder-icon">⚖️</div><div class="folder-code">IP</div><div class="folder-name">Intellectual Property</div><div class="folder-rule">IP-[N]-v[VER]-[YYYYMMDD]</div></div>
+    <div class="folder-card"><div class="folder-icon">📊</div><div class="folder-code">MKT</div><div class="folder-name">Go-to-Market</div><div class="folder-rule">MKT-[N]-v[VER]-[YYYYMMDD]</div></div>
+    <div class="folder-card"><div class="folder-icon">🎬</div><div class="folder-code">SCN</div><div class="folder-name">Scenario Library</div><div class="folder-rule">SCN-[N]-v[VER]-[YYYYMMDD]</div></div>
+    <div class="folder-card"><div class="folder-icon">💡</div><div class="folder-code">IDEA</div><div class="folder-name">Idea Archive</div><div class="folder-rule">IDEA-[CAT]-[N]-v[VER]-[DATE]</div></div>
+    <div class="folder-card"><div class="folder-icon">🗂</div><div class="folder-code">ARCH</div><div class="folder-name">History Archive</div><div class="folder-rule">[ORIGINAL]_ARCHIVED_[DATE]</div></div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<div class="section" id="handover">
+  <div class="section-label">Session Handover</div>
+  <h2>The 8-item handover document.<br><span class="text-accent">The core of PERSIST.</span></h2>
+  <p class="lead">Every session ends with the AI generating a standardized handover document. A new AI session — or a different AI model — can read this document and pick up exactly where you left off.</p>
+  <div class="handover-list fade-up">
+    <div class="handover-item"><div class="handover-idx">01</div><div><div class="handover-title">Current File & Version</div><div class="handover-desc">Exact filename and version of every active artifact at session close</div></div></div>
+    <div class="handover-item"><div class="handover-idx">02</div><div><div class="handover-title">Completed Task Checklist</div><div class="handover-desc">Every task finished this session with brief outcome notes</div></div></div>
+    <div class="handover-item"><div class="handover-idx">03</div><div><div class="handover-title">In-Progress & Pending Tasks</div><div class="handover-desc">Tasks started but not completed, with current state and next action</div></div></div>
+    <div class="handover-item"><div class="handover-idx">04</div><div><div class="handover-title">Protected Zone Status</div><div class="handover-desc">Confirmation all declared Protected Zones remain unmodified</div></div></div>
+    <div class="handover-item"><div class="handover-idx">05</div><div><div class="handover-title">Next Session's First Command</div><div class="handover-desc">The exact first action the AI should take when the next session begins</div></div></div>
+    <div class="handover-item"><div class="handover-idx">06</div><div><div class="handover-title">Key Variables & DB Schema</div><div class="handover-desc">Critical variable names, schema snapshots, API contracts used this session</div></div></div>
+    <div class="handover-item"><div class="handover-idx">07</div><div><div class="handover-title">Protocol Compliance Checklist</div><div class="handover-desc">Verify S0–S5 followed, Protected Zones intact, 1-change rule honored</div></div></div>
+    <div class="handover-item"><div class="handover-idx">08</div><div><div class="handover-title">Knowledge Base Link</div><div class="handover-desc">Direct link to the stored handover document in your knowledge base</div></div></div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<div class="section">
+  <div class="section-label">How to Customize</div>
+  <h2>Make it yours.<br><span class="text-accent">In 30 minutes.</span></h2>
+  <p class="lead">PERSIST Protocol is a template, not a fixed system. Replace every placeholder with your actual stack. The framework adapts — the principles don't change.</p>
+  <table class="customize-table fade-up">
+    <thead><tr><th>Component</th><th>Default (Template)</th><th>Your Replacement</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Knowledge Base</strong></td><td><span class="placeholder">[YOUR_KNOWLEDGE_BASE]</span></td><td>Notion / Obsidian / Confluence / Docs</td><td>Any MCP-connected doc system works</td></tr>
+      <tr><td><strong>Project DB Key</strong></td><td><span class="placeholder">[YOUR_PROJECT_DB]</span></td><td>Your IndexedDB / localStorage key name</td><td>Only needed for browser-based projects</td></tr>
+      <tr><td><strong>Protected Zones</strong></td><td><span class="placeholder">[LIST_PROTECTED]</span></td><td>Auth module / Payment flow / Core schema</td><td>List whatever must never be auto-edited</td></tr>
+      <tr><td><strong>Folder Codes</strong></td><td>PLAN / DEV / SES / IP / MKT</td><td>Add domain-specific folders as needed</td><td>Keep naming convention consistent</td></tr>
+      <tr><td><strong>Trigger Keywords</strong></td><td>【HANDOVER】【STATUS】etc.</td><td>Any bracket-wrapped keyword you'll remember</td><td>Japanese brackets 【】avoid code conflicts</td></tr>
+      <tr><td><strong>AI Identity Name</strong></td><td><span class="placeholder">[YOUR_AI_PERSONA]</span></td><td>Give your AI a project-specific name</td><td>Improves role consistency across sessions</td></tr>
+      <tr><td><strong>Language Rules</strong></td><td>All comms in English</td><td>Set your preferred language</td><td>Keep code/variable names in English regardless</td></tr>
+    </tbody>
+  </table>
+  <div class="qs-box fade-up">
+    <div class="qs-label">⚡ QUICK START — PASTE THIS INTO YOUR FIRST AI SESSION</div>
+    <div class="qs-code">
+      You are my AI collaborator on <span style="color:var(--gold)">[PROJECT_NAME]</span>. Follow PERSIST Protocol v1.0.<br><br>
+      <span style="color:var(--text3)"># Knowledge base</span><br>
+      Knowledge base: <span style="color:var(--gold)">[YOUR_KNOWLEDGE_BASE_URL]</span><br><br>
+      <span style="color:var(--text3)"># Protected — NEVER modify without explicit approval</span><br>
+      Protected: <span style="color:var(--gold)">[LIST_YOUR_PROTECTED_ZONES]</span><br><br>
+      <span style="color:var(--text3)"># Active trigger commands</span><br>
+      Triggers: 【HANDOVER】【STATUS】【VERSION_CHECK】【IDEA_SAVE】<br><br>
+      <span style="color:var(--text3)"># Rules</span><br>
+      - Always run Steps S0→S5 before implementation<br>
+      - 1 request = 1 change. Never bundle.<br>
+      - Confirm approval before Step S4.<br>
+      - Syntax validation mandatory before delivery.
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<div class="section">
+  <div class="section-label">Absolute Rules</div>
+  <h2>5 rules that<br><span style="background:linear-gradient(135deg,#ff5f7a,#f0c060);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">cannot be broken.</span></h2>
+  <p class="lead">These constraints are not preferences. They are the load-bearing walls of the system. Removing any one of them causes the framework to collapse.</p>
+  <div class="rules-grid fade-up">
+    <div class="rule-card critical"><div class="rule-num">①</div><div class="rule-text"><strong>Protected Zones are inviolable.</strong> No AI may modify a protected component without explicit, unambiguous human approval. This rule has zero exceptions.</div></div>
+    <div class="rule-card critical"><div class="rule-num">②</div><div class="rule-text"><strong>No changes without approval.</strong> Direction, structure, functionality, or code — none of it changes until the human explicitly says yes. AI proposes, human decides.</div></div>
+    <div class="rule-card"><div class="rule-num">③</div><div class="rule-text"><strong>IP and confidentiality first.</strong> Define your confidentiality level and document it. Know exactly which parts of your system are proprietary. Protect them accordingly.</div></div>
+    <div class="rule-card"><div class="rule-num">④</div><div class="rule-text"><strong>Consistent AI identity.</strong> Name your AI collaborator for the project. Consistent identity across sessions improves behavioral consistency and role-fidelity.</div></div>
+    <div class="rule-card"><div class="rule-num">⑤</div><div class="rule-text"><strong>One language for comms, English for code.</strong> Communicate in your preferred language. Keep all code, variable names, and comments in English. Always. No exceptions.</div></div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<div class="cta-section">
+  <div class="tag-pill">Open Framework</div>
+  <div class="tag-pill">Tool Agnostic</div>
+  <div class="tag-pill">Battle Tested</div>
+  <div class="tag-pill">Free to Adapt</div>
+  <br><br>
+  <h2 class="cta-title">Stop starting over.<br><span style="background:linear-gradient(135deg,#5b6ef5,#3dffa0);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Start building forward.</span></h2>
+  <p class="cta-sub">PERSIST Protocol is free to use, adapt, and share. If it improves your AI workflow, that's the only credit needed.</p>
+  <div class="cta-buttons">
+    <a href="#contact" class="btn-primary">→ Get in Touch</a>
+    <a href="#framework" class="btn-secondary">↑ Back to Framework</a>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- CONTACT -->
+<div class="contact-section" id="contact">
+  <div class="section-label">Contact</div>
+  <div class="contact-card fade-up">
+    <div class="contact-grid">
+      <div class="contact-left">
+        <h3>Let's<br><span class="text-accent">connect.</span></h3>
+        <p>Questions about PERSIST Protocol, feedback, or collaboration proposals — reach out through any of the channels below. Let's build better AI collaboration practices together.</p>
+      </div>
+      <div class="contact-links">
+        <a class="contact-item" href="mailto:xanaduoasis@naver.com">
+          <div class="contact-icon icon-email">✉</div>
+          <div>
+            <div class="contact-item-label">E-mail</div>
+            <div class="contact-item-value">xanaduoasis@naver.com</div>
+          </div>
+        </a>
+        <a class="contact-item" href="https://facebook.com/johyeoncheol.164987" target="_blank">
+          <div class="contact-icon icon-fb">f</div>
+          <div>
+            <div class="contact-item-label">Facebook</div>
+            <div class="contact-item-value">facebook.com/johyeoncheol.164987</div>
+          </div>
+        </a>
+        <a class="contact-item" href="https://instagram.com/ai_archi_jhc/" target="_blank">
+          <div class="contact-icon icon-ig">▣</div>
+          <div>
+            <div class="contact-item-label">Instagram</div>
+            <div class="contact-item-value">instagram.com/ai_archi_jhc/</div>
+          </div>
+        </a>
+        <a class="contact-item" href="https://youtube.com/@ai건축쟁이" target="_blank">
+          <div class="contact-icon icon-yt">▶</div>
+          <div>
+            <div class="contact-item-label">YouTube</div>
+            <div class="contact-item-value">youtube.com/@ai건축쟁이</div>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-brand">
+    <strong>PERSIST Protocol</strong> v1.0 — AI Collaboration Framework<br>
+    Based on production-validated internal system. Released for public use. CC BY 4.0
+  </div>
+  <div class="footer-links">
+    <a href="#problem">Problem</a>
+    <a href="#framework">Framework</a>
+    <a href="#triggers">Commands</a>
+    <a href="#handover">Handover</a>
+    <a href="#contact">Contact</a>
+  </div>
+</footer>
+
+<script>
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(el => { if(el.isIntersecting) el.target.classList.add('visible'); });
+}, {threshold:0.1});
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+  anchor.addEventListener('click', function(e) {
+    e.preventDefault();
+    const target = document.querySelector(this.getAttribute('href'));
+    if(target) target.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+});
+</script>
+</body>
+</html>
