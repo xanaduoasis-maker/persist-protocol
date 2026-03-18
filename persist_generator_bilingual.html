@@ -3,1114 +3,299 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PERSIST Protocol — System Prompt Generator</title>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<title>PERSIST Prompt Builder — 이중언어 생성기</title>
 <style>
-  :root {
-    --bg:      #080B10;
-    --bg2:     #0E1318;
-    --bg3:     #141A22;
-    --bg4:     #1A2230;
-    --border:  #1E2D3D;
-    --border2: #162030;
-    --accent:  #00D4A0;
-    --accent2: #00F0B8;
-    --accent-dim: rgba(0,212,160,0.08);
-    --blue:    #4DA6FF;
-    --amber:   #FFB347;
-    --red:     #FF5B6B;
-    --text:    #E8F0F8;
-    --text2:   #8BA0B8;
-    --text3:   #4A6070;
-    --mono:    'IBM Plex Mono', monospace;
-    --sans:    'Outfit', 'Noto Sans KR', sans-serif;
-    --radius:  8px;
-    --glow:    0 0 20px rgba(0,212,160,0.12);
-  }
-
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--sans);
-    min-height: 100vh;
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
-  }
-
-  /* ── HEADER ── */
-  .header {
-    background: var(--bg2);
-    border-bottom: 1px solid var(--border);
-    padding: 0 32px;
-    height: 58px;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    backdrop-filter: blur(12px);
-  }
-
-  .logo-mark {
-    width: 32px; height: 32px;
-    background: linear-gradient(135deg, var(--accent), #0090C8);
-    border-radius: 7px;
-    display: flex; align-items: center; justify-content: center;
-    font-family: var(--mono);
-    font-size: 11px;
-    font-weight: 700;
-    color: #000;
-    letter-spacing: -0.02em;
-    flex-shrink: 0;
-  }
-
-  .header-title {
-    font-family: var(--mono);
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text);
-    letter-spacing: 0.02em;
-  }
-
-  .header-badge {
-    font-family: var(--mono);
-    font-size: 10px;
-    font-weight: 600;
-    color: var(--accent);
-    background: var(--accent-dim);
-    border: 1px solid rgba(0,212,160,0.2);
-    padding: 2px 9px;
-    border-radius: 20px;
-    letter-spacing: 0.06em;
-  }
-
-  .header-right {
-    margin-left: auto;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  /* Language Toggle */
-  .lang-toggle {
-    display: flex;
-    background: var(--bg3);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    overflow: hidden;
-    font-family: var(--mono);
-    font-size: 11px;
-    font-weight: 600;
-  }
-  .lang-btn {
-    padding: 5px 14px;
-    cursor: pointer;
-    color: var(--text3);
-    transition: all 0.2s;
-    border: none;
-    background: transparent;
-    font-family: var(--mono);
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.05em;
-  }
-  .lang-btn.active {
-    background: var(--accent);
-    color: #000;
-  }
-  .lang-btn:hover:not(.active) { color: var(--text2); }
-
-  .header-sub {
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--text3);
-    letter-spacing: 0.04em;
-  }
-
-  /* ── LAYOUT ── */
-  .layout {
-    display: grid;
-    grid-template-columns: 380px 1fr;
-    min-height: calc(100vh - 58px);
-  }
-
-  /* ── SIDEBAR ── */
-  .sidebar {
-    background: var(--bg2);
-    border-right: 1px solid var(--border);
-    padding: 24px 20px;
-    overflow-y: auto;
-  }
-
-  .section-label {
-    font-family: var(--mono);
-    font-size: 9px;
-    font-weight: 700;
-    color: var(--text3);
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    margin-bottom: 14px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid var(--border2);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .section-label::before {
-    content: '';
-    width: 16px; height: 1px;
-    background: var(--accent);
-    opacity: 0.6;
-  }
-
-  .field-group { margin-bottom: 18px; }
-
-  .field-label {
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--text2);
-    margin-bottom: 7px;
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    letter-spacing: 0.01em;
-  }
-  .field-dot {
-    width: 5px; height: 5px;
-    border-radius: 50%;
-    background: var(--accent);
-    flex-shrink: 0;
-  }
-  .field-dot.blue  { background: var(--blue); }
-  .field-dot.amber { background: var(--amber); }
-  .field-dot.red   { background: var(--red); }
-
-  input, textarea, select {
-    width: 100%;
-    background: var(--bg3);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    color: var(--text);
-    font-family: var(--mono);
-    font-size: 12px;
-    padding: 9px 12px;
-    outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
-    resize: vertical;
-    line-height: 1.6;
-  }
-  input:focus, textarea:focus, select:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(0,212,160,0.08);
-  }
-  input::placeholder, textarea::placeholder { color: var(--text3); }
-  select option { background: var(--bg3); }
-
-  .hint {
-    font-size: 11px;
-    color: var(--text3);
-    margin-top: 5px;
-    font-family: var(--mono);
-    line-height: 1.5;
-    padding-left: 2px;
-  }
-
-  /* ── TRIGGER GRID ── */
-  .trigger-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 7px;
-    margin-bottom: 18px;
-  }
-
-  .trigger-item {
-    background: var(--bg3);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 9px 11px;
-    cursor: pointer;
-    transition: all 0.18s;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    user-select: none;
-  }
-  .trigger-item:hover { border-color: rgba(0,212,160,0.4); }
-  .trigger-item.active {
-    border-color: var(--accent);
-    background: var(--accent-dim);
-  }
-  .trigger-item input[type="checkbox"] { display: none; }
-
-  .trigger-check {
-    width: 14px; height: 14px;
-    border: 1.5px solid var(--border);
-    border-radius: 3px;
-    display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0;
-    transition: all 0.18s;
-  }
-  .trigger-item.active .trigger-check {
-    background: var(--accent);
-    border-color: var(--accent);
-  }
-  .trigger-check::after {
-    content: '✓';
-    font-size: 9px; color: #000;
-    display: none; font-weight: 700;
-  }
-  .trigger-item.active .trigger-check::after { display: block; }
-
-  .trigger-name {
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--text2);
-    font-weight: 500;
-  }
-  .trigger-item.active .trigger-name { color: var(--accent2); }
-
-  hr.divider {
-    border: none;
-    border-top: 1px solid var(--border2);
-    margin: 20px 0;
-  }
-
-  /* ── GENERATE BUTTON ── */
-  .gen-btn {
-    width: 100%;
-    background: linear-gradient(135deg, var(--accent), #00A890);
-    color: #000;
-    border: none;
-    border-radius: var(--radius);
-    font-family: var(--mono);
-    font-size: 13px;
-    font-weight: 700;
-    padding: 13px;
-    cursor: pointer;
-    transition: all 0.2s;
-    letter-spacing: 0.04em;
-    margin-top: 4px;
-    position: relative;
-    overflow: hidden;
-  }
-  .gen-btn::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
-    opacity: 0;
-    transition: opacity 0.2s;
-  }
-  .gen-btn:hover { transform: translateY(-1px); box-shadow: var(--glow); }
-  .gen-btn:hover::after { opacity: 1; }
-  .gen-btn:active { transform: translateY(0); }
-
-  /* ── OUTPUT PANEL ── */
-  .output-panel {
-    display: flex;
-    flex-direction: column;
-    background: var(--bg);
-  }
-
-  .output-header {
-    padding: 12px 24px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    background: var(--bg2);
-    position: sticky;
-    top: 58px;
-  }
-
-  .output-tabs {
-    display: flex;
-    gap: 3px;
-    background: var(--bg3);
-    border: 1px solid var(--border);
-    border-radius: 7px;
-    padding: 3px;
-  }
-  .tab {
-    font-family: var(--mono);
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--text3);
-    padding: 5px 14px;
-    border-radius: 5px;
-    cursor: pointer;
-    transition: all 0.18s;
-    border: none;
-    background: transparent;
-    letter-spacing: 0.04em;
-  }
-  .tab.active {
-    color: var(--text);
-    background: var(--bg4);
-    box-shadow: 0 1px 4px rgba(0,0,0,0.4);
-  }
-
-  .copy-btn {
-    margin-left: auto;
-    background: var(--bg3);
-    border: 1px solid var(--border);
-    color: var(--text2);
-    font-family: var(--mono);
-    font-size: 11px;
-    font-weight: 600;
-    padding: 6px 16px;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: all 0.18s;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    letter-spacing: 0.03em;
-  }
-  .copy-btn:hover { border-color: var(--accent); color: var(--accent2); }
-  .copy-btn.copied { border-color: var(--accent); color: var(--accent2); background: var(--accent-dim); }
-
-  .output-body {
-    flex: 1;
-    padding: 24px;
-    overflow-y: auto;
-  }
-
-  /* ── PROMPT BLOCK ── */
-  .prompt-block {
-    background: var(--bg2);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    overflow: hidden;
-    box-shadow: 0 4px 24px rgba(0,0,0,0.3);
-  }
-  .prompt-block-header {
-    padding: 10px 18px;
-    border-bottom: 1px solid var(--border);
-    background: var(--bg3);
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--text3);
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    letter-spacing: 0.05em;
-  }
-  .prompt-block-header::before {
-    content: '';
-    width: 8px; height: 8px;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 6px var(--accent);
-  }
-  .prompt-content {
-    padding: 22px;
-    font-family: var(--mono);
-    font-size: 12px;
-    line-height: 1.9;
-    color: var(--text);
-    white-space: pre-wrap;
-    word-break: break-word;
-  }
-
-  /* Syntax highlight */
-  .c-comment { color: var(--text3); }
-  .c-key     { color: var(--blue); font-weight: 600; }
-  .c-val     { color: var(--accent2); }
-  .c-trigger { color: var(--amber); font-weight: 700; }
-  .c-rule    { color: var(--red); font-weight: 600; }
-
-  /* ── PREVIEW GRID ── */
-  .preview-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
-  }
-  .info-card {
-    background: var(--bg2);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 18px;
-    transition: border-color 0.2s;
-  }
-  .info-card:hover { border-color: rgba(0,212,160,0.2); }
-  .info-card-title {
-    font-family: var(--mono);
-    font-size: 10px;
-    font-weight: 700;
-    color: var(--text3);
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-    margin-bottom: 14px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--border2);
-  }
-  .info-row {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 9px;
-    align-items: flex-start;
-  }
-  .info-badge {
-    font-family: var(--mono);
-    font-size: 10px;
-    font-weight: 600;
-    padding: 2px 9px;
-    border-radius: 12px;
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-  .badge-green { background: rgba(0,212,160,0.12); color: var(--accent2); border: 1px solid rgba(0,212,160,0.25); }
-  .badge-blue  { background: rgba(77,166,255,0.12); color: #7EC8FF; border: 1px solid rgba(77,166,255,0.25); }
-  .badge-amber { background: rgba(255,179,71,0.12); color: #FFD080; border: 1px solid rgba(255,179,71,0.25); }
-  .badge-red   { background: rgba(255,91,107,0.12); color: #FF8B96; border: 1px solid rgba(255,91,107,0.25); }
-  .info-text {
-    font-size: 12px;
-    color: var(--text2);
-    line-height: 1.5;
-    word-break: break-all;
-  }
-
-  /* ── PLACEHOLDER ── */
-  .placeholder-state {
-    height: 100%;
-    min-height: 400px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 14px;
-    color: var(--text3);
-    text-align: center;
-    padding: 40px;
-  }
-  .placeholder-icon {
-    font-size: 44px;
-    opacity: 0.3;
-    filter: grayscale(0.5);
-  }
-  .placeholder-title {
-    font-family: var(--mono);
-    font-size: 13px;
-    color: var(--text2);
-    font-weight: 500;
-  }
-  .placeholder-desc {
-    font-size: 13px;
-    color: var(--text3);
-    max-width: 380px;
-    line-height: 1.7;
-  }
-
-  /* ── STATUS BAR ── */
-  .status-bar {
-    padding: 8px 24px;
-    border-top: 1px solid var(--border);
-    background: var(--bg2);
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--text3);
-    letter-spacing: 0.04em;
-  }
-  .status-dot {
-    width: 6px; height: 6px;
-    border-radius: 50%;
-    background: var(--text3);
-    flex-shrink: 0;
-    transition: all 0.3s;
-  }
-  .status-dot.ready {
-    background: var(--accent);
-    box-shadow: 0 0 8px var(--accent);
-  }
-
-  /* scrollbar */
-  ::-webkit-scrollbar { width: 5px; }
-  ::-webkit-scrollbar-track { background: var(--bg2); }
-  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
-  ::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--ink:#1a1208;--ink2:#3d2e1a;--pg:#faf6ef;--pg2:#f0e8d8;--sepia:#8b6f47;--gold:#c9a84c;--red:#8B1A1A}
+body{background:linear-gradient(160deg,var(--pg) 0%,var(--pg2) 100%);color:var(--ink);font-family:Georgia,serif;min-height:100vh;padding:2rem 1rem 4rem}
+.wrap{max-width:780px;margin:0 auto}
+.hd{text-align:center;padding-bottom:1.8rem;margin-bottom:2rem;border-bottom:1px solid var(--gold)}
+.hd h1{font-size:2.2rem;font-weight:300;letter-spacing:.18em;line-height:1.1}
+.hd h1 em{font-style:italic;color:var(--red)}
+.hd-sub{font-size:.8rem;letter-spacing:.5em;color:var(--sepia);margin-top:.5rem}
+.hd-desc{font-style:italic;color:var(--sepia);font-size:.9rem;margin-top:.5rem}
+.card{background:rgba(255,252,245,.92);border:1px solid rgba(139,111,71,.22);border-left:3px solid var(--gold);padding:1.5rem 1.7rem;margin-bottom:1.2rem;box-shadow:0 1px 4px rgba(26,18,8,.05)}
+.card-ttl{font-size:.68rem;font-weight:700;letter-spacing:.38em;text-transform:uppercase;color:var(--sepia);display:flex;align-items:center;gap:.5rem;margin-bottom:1.1rem}
+.card-ttl::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(139,111,71,.3),transparent)}
+.cn{font-style:italic;color:var(--red);font-size:1rem}
+.lang-bar{display:inline-flex;border:1px solid rgba(139,111,71,.4);border-radius:1px}
+.lb{font-family:Georgia,serif;font-size:.88rem;letter-spacing:.06em;padding:.46rem 1.1rem;background:transparent;color:var(--sepia);border:none;border-right:1px solid rgba(139,111,71,.3);cursor:pointer;user-select:none;transition:background .15s,color .15s}
+.lb:last-child{border-right:none}
+.lb.on{background:var(--ink);color:var(--pg)}
+.fg{margin-bottom:1rem}
+.fg:last-child{margin-bottom:0}
+.fl{display:block;font-size:.72rem;letter-spacing:.12em;color:var(--sepia);margin-bottom:.32rem}
+input[type=text],textarea{display:block;width:100%;padding:.6rem .78rem;font-family:Georgia,serif;font-size:.84rem;color:var(--ink);background:rgba(250,246,239,.9);border:1px solid rgba(139,111,71,.28);border-bottom:2px solid rgba(139,111,71,.38);outline:none}
+textarea{resize:vertical;min-height:84px;line-height:1.8}
+.ck-grid{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.ck-row{display:flex;align-items:center;gap:.48rem;padding:.38rem .55rem;cursor:pointer;user-select:none}
+.ck-box{width:16px;height:16px;flex-shrink:0;border:1.5px solid var(--sepia);background:transparent;display:flex;align-items:center;justify-content:center;transition:background .12s,border-color .12s}
+.ck-box.on{background:var(--red);border-color:var(--red)}
+.ck-mark{color:#fff;font-size:10px;font-weight:700;line-height:1}
+.ck-lbl{font-size:.77rem;color:var(--ink2);line-height:1.4}
+.btn-gen{display:block;width:100%;padding:.95rem;margin-top:1.6rem;background:var(--ink);color:var(--pg);border:none;font-family:Georgia,serif;font-size:1rem;letter-spacing:.28em;cursor:pointer}
+.btn-gen span{display:block;font-size:.66rem;letter-spacing:.42em;opacity:.6;margin-top:.15rem}
+.out-wrap{display:none;margin-top:2rem}
+.out-wrap.show{display:block}
+.out-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem}
+.out-ttl{font-style:italic;font-size:.95rem;color:var(--sepia)}
+.btn-cp{font-family:Georgia,serif;font-size:.68rem;letter-spacing:.16em;padding:.36rem .82rem;background:var(--sepia);color:var(--pg);border:none;cursor:pointer}
+.btn-cp.done{background:#2d6a4f}
+.out-box{background:rgba(26,18,8,.04);border:1px solid rgba(139,111,71,.28);border-left:3px solid var(--gold);padding:1.4rem 1.6rem;font-family:Georgia,serif;font-size:.82rem;line-height:2;color:var(--ink);white-space:pre-wrap;word-break:break-word}
+.orn{text-align:center;color:var(--gold);margin:1.4rem 0;opacity:.55;letter-spacing:.4em}
+.ft{text-align:center;margin-top:2.5rem;padding-top:1.4rem;border-top:1px solid rgba(139,111,71,.18);font-style:italic;font-size:.8rem;color:var(--sepia);opacity:.65}
+.ft small{font-style:normal;font-size:.68rem;letter-spacing:.22em;display:block;margin-top:.28rem}
+@media(max-width:520px){.hd h1{font-size:1.6rem}.ck-grid{grid-template-columns:1fr}.card{padding:1.2rem 1rem}}
 </style>
 </head>
 <body>
+<div class="wrap">
+  <header class="hd">
+    <svg width="60" height="60" viewBox="0 0 64 64" fill="none" style="display:block;margin:0 auto .9rem">
+      <circle cx="32" cy="32" r="30" stroke="#c9a84c" stroke-width="1.2" stroke-dasharray="4 2.5"/>
+      <circle cx="32" cy="32" r="24" stroke="#8b6f47" stroke-width=".7"/>
+      <text x="32" y="28" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="9.5" fill="#1a1208">PERSIST</text>
+      <text x="32" y="40" text-anchor="middle" font-family="Georgia,serif" font-size="6.5" fill="#8b6f47" letter-spacing="2">PROTOCOL</text>
+      <line x1="14" y1="33" x2="50" y2="33" stroke="#c9a84c" stroke-width=".6" stroke-dasharray="2 2"/>
+    </svg>
+    <h1><em>PERSIST</em> Prompt Builder</h1>
+    <p class="hd-sub">Session Handoff Prompt Generator</p>
+    <p class="hd-desc">Craft your session continuity prompt</p>
+  </header>
+  <div class="orn">&#10087; &#10022; &#10087;</div>
 
-<!-- HEADER -->
-<div class="header">
-  <div class="logo-mark">PS</div>
-  <span class="header-title">PERSIST Protocol</span>
-  <span class="header-badge">v1.0</span>
-  <div class="header-right">
-    <div class="lang-toggle">
-      <button class="lang-btn active" id="btn-ko" onclick="setLang('ko')">한국어</button>
-      <button class="lang-btn" id="btn-en" onclick="setLang('en')">English</button>
+  <div class="card">
+    <div class="card-ttl"><span class="cn">一</span> <span id="ttlLang">언어 선택</span></div>
+    <div class="lang-bar" id="langBar">
+      <button type="button" class="lb on" data-lang="ko">한국어</button>
+      <button type="button" class="lb"    data-lang="en">English</button>
     </div>
-    <span class="header-sub" id="hdr-sub">시스템 프롬프트 생성기 · CC BY 4.0</span>
   </div>
+
+  <div class="card">
+    <div class="card-ttl"><span class="cn">二</span> <span id="ttlCtx">세션 맥락</span></div>
+    <div class="fg">
+      <span class="fl" id="lProject">프로젝트명</span>
+      <input type="text" id="fProject">
+    </div>
+    <div class="fg">
+      <span class="fl" id="lStatus">현재 상태 요약</span>
+      <textarea id="fStatus"></textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-ttl"><span class="cn">三</span> <span id="ttlDone">완료 항목</span></div>
+    <div class="fg">
+      <span class="fl" id="lDone">완료된 작업 (줄바꿈으로 구분)</span>
+      <textarea id="fDone" style="min-height:100px"></textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-ttl"><span class="cn">四</span> <span id="ttlPend">미완료 항목</span></div>
+    <div class="fg">
+      <span class="fl" id="lPending">이어서 할 작업</span>
+      <textarea id="fPending"></textarea>
+    </div>
+    <div class="fg">
+      <span class="fl" id="lCmd">다음 세션 첫 명령어</span>
+      <input type="text" id="fCmd">
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-ttl"><span class="cn">五</span> <span id="ttlInfo">핵심 정보</span></div>
+    <div class="fg">
+      <span class="fl" id="lInfo">중요 링크 · 계정 정보</span>
+      <textarea id="fInfo"></textarea>
+    </div>
+    <div class="fg">
+      <span class="fl" id="lCk">프로토콜 준수 확인</span>
+      <div class="ck-grid">
+        <div class="ck-row" id="rowC1"><div class="ck-box" id="boxC1"></div><span class="ck-lbl" id="ckL1">오류 수정 완료</span></div>
+        <div class="ck-row" id="rowC2"><div class="ck-box" id="boxC2"></div><span class="ck-lbl" id="ckL2">민감 정보 제거</span></div>
+        <div class="ck-row" id="rowC3"><div class="ck-box" id="boxC3"></div><span class="ck-lbl" id="ckL3">링크 검증 완료</span></div>
+        <div class="ck-row" id="rowC4"><div class="ck-box" id="boxC4"></div><span class="ck-lbl" id="ckL4">백업 저장 완료</span></div>
+      </div>
+    </div>
+  </div>
+
+  <button type="button" class="btn-gen" id="btnGen">
+    生成 &mdash; <span id="btnGenTxt">프롬프트 생성</span>
+    <span id="btnGenSub">인수인계 프롬프트를 생성합니다</span>
+  </button>
+
+  <div class="out-wrap" id="outWrap">
+    <div class="orn" style="margin:1.2rem 0">&#10022; &#10022; &#10022;</div>
+    <div class="out-bar">
+      <span class="out-ttl" id="outTtl">생성된 인수인계 프롬프트</span>
+      <button type="button" class="btn-cp" id="btnCp">복사</button>
+    </div>
+    <div class="out-box" id="outBox"></div>
+  </div>
+
+  <footer class="ft">
+    PERSIST Protocol v1.0 &middot; <em>Continuity is the art of never starting from zero</em>
+    <small>연속성은 결코 처음으로 돌아가지 않는 예술이다</small>
+  </footer>
 </div>
-
-<div class="layout">
-
-  <!-- SIDEBAR -->
-  <div class="sidebar">
-
-    <div class="section-label" id="lbl-s1">01 · 프로젝트 기본 정보</div>
-
-    <div class="field-group">
-      <div class="field-label"><span class="field-dot"></span> <span data-ko="프로젝트명" data-en="Project Name">프로젝트명</span></div>
-      <input type="text" id="proj-name" data-ph-ko="예: 쇼핑몰 앱, 마케팅 봇, 개인 어시스턴트" data-ph-en="e.g. E-commerce App, Marketing Bot" placeholder="예: 쇼핑몰 앱, 마케팅 봇, 개인 어시스턴트" />
-    </div>
-
-    <div class="field-group">
-      <div class="field-label"><span class="field-dot blue"></span> <span data-ko="AI 파트너 이름" data-en="AI Partner Name">AI 파트너 이름</span></div>
-      <input type="text" id="ai-name" data-ph-ko="예: ATLAS, 어시스턴트, NOVA" data-ph-en="e.g. ATLAS, Assistant, NOVA" placeholder="예: ATLAS, 어시스턴트, NOVA" />
-      <div class="hint" data-ko="AI에게 줄 이름 — 세션 간 역할 일관성 향상" data-en="Name for your AI — improves role consistency across sessions">AI에게 줄 이름 — 세션 간 역할 일관성 향상</div>
-    </div>
-
-    <div class="field-group">
-      <div class="field-label"><span class="field-dot blue"></span> <span data-ko="지식 베이스 URL" data-en="Knowledge Base URL">지식 베이스 URL</span></div>
-      <input type="text" id="kb-url" data-ph-ko="예: notion.so/my-workspace" data-ph-en="e.g. notion.so/my-workspace" placeholder="예: notion.so/my-workspace" />
-      <div class="hint" data-ko="Notion / Obsidian / Google Docs 주소" data-en="Notion / Obsidian / Google Docs address">Notion / Obsidian / Google Docs 주소</div>
-    </div>
-
-    <div class="field-group">
-      <div class="field-label"><span class="field-dot amber"></span> <span data-ko="보호 구역 (Protected Zone)" data-en="Protected Zone">보호 구역 (Protected Zone)</span></div>
-      <textarea id="protected" rows="3"
-        data-ph-ko="예: 결제 모듈, 인증 코드, DB 스키마&#10;AI가 절대 자동 수정하면 안 되는 영역"
-        data-ph-en="e.g. Payment module, Auth code, DB schema&#10;Areas AI must never auto-modify"
-        placeholder="예: 결제 모듈, 인증 코드, DB 스키마&#10;AI가 절대 자동 수정하면 안 되는 영역"></textarea>
-    </div>
-
-    <div class="field-group">
-      <div class="field-label"><span class="field-dot"></span> <span data-ko="사용할 AI" data-en="Target AI">사용할 AI</span></div>
-      <select id="ai-type">
-        <option value="Claude">Claude (Anthropic)</option>
-        <option value="GPT">GPT (OpenAI)</option>
-        <option value="Gemini">Gemini (Google)</option>
-        <option value="All LLMs">All LLMs compatible</option>
-      </select>
-    </div>
-
-    <div class="field-group">
-      <div class="field-label"><span class="field-dot amber"></span> <span data-ko="소통 언어" data-en="Communication Language">소통 언어</span></div>
-      <select id="lang-pref">
-        <option value="Korean" data-ko="한국어 (코드·변수명은 영문 유지)" data-en="Korean (code & vars in English)">한국어 (코드·변수명은 영문 유지)</option>
-        <option value="English" data-ko="English" data-en="English">English</option>
-        <option value="Japanese" data-ko="日本語" data-en="Japanese">日本語</option>
-      </select>
-    </div>
-
-    <hr class="divider">
-    <div class="section-label" id="lbl-s2">02 · 활성화할 트리거 명령어</div>
-
-    <div class="trigger-grid">
-      <div class="trigger-item active" data-trigger="【HANDOVER】" onclick="toggleTrigger(this)">
-        <input type="checkbox" checked>
-        <div class="trigger-check"></div>
-        <span class="trigger-name">【HANDOVER】</span>
-      </div>
-      <div class="trigger-item active" data-trigger="【SESSION LOG】" onclick="toggleTrigger(this)">
-        <input type="checkbox" checked>
-        <div class="trigger-check"></div>
-        <span class="trigger-name">【SESSION LOG】</span>
-      </div>
-      <div class="trigger-item active" data-trigger="【STATUS】" onclick="toggleTrigger(this)">
-        <input type="checkbox" checked>
-        <div class="trigger-check"></div>
-        <span class="trigger-name">【STATUS】</span>
-      </div>
-      <div class="trigger-item active" data-trigger="【SAVE IDEA】" onclick="toggleTrigger(this)">
-        <input type="checkbox" checked>
-        <div class="trigger-check"></div>
-        <span class="trigger-name">【SAVE IDEA】</span>
-      </div>
-      <div class="trigger-item active" data-trigger="【VERSION】" onclick="toggleTrigger(this)">
-        <input type="checkbox" checked>
-        <div class="trigger-check"></div>
-        <span class="trigger-name">【VERSION】</span>
-      </div>
-      <div class="trigger-item" data-trigger="【SCENARIO】" onclick="toggleTrigger(this)">
-        <input type="checkbox">
-        <div class="trigger-check"></div>
-        <span class="trigger-name">【SCENARIO】</span>
-      </div>
-    </div>
-
-    <hr class="divider">
-    <div class="section-label" id="lbl-s3">03 · 추가 커스텀 규칙 (선택)</div>
-    <div class="field-group">
-      <textarea id="custom-rules" rows="3"
-        data-ph-ko="예: 응답은 항상 500자 이내&#10;코드 블록은 반드시 전체 파일로 제공"
-        data-ph-en="e.g. Keep responses under 500 words&#10;Always provide full file in code blocks"
-        placeholder="예: 응답은 항상 500자 이내&#10;코드 블록은 반드시 전체 파일로 제공"></textarea>
-    </div>
-
-    <button class="gen-btn" onclick="generate()" id="gen-btn">⚡ 시스템 프롬프트 생성</button>
-
-  </div>
-
-  <!-- OUTPUT PANEL -->
-  <div class="output-panel">
-    <div class="output-header">
-      <div class="output-tabs">
-        <button class="tab active" id="tab-prompt" onclick="switchTab('prompt')" data-ko="시스템 프롬프트" data-en="System Prompt">시스템 프롬프트</button>
-        <button class="tab" id="tab-preview" onclick="switchTab('preview')" data-ko="구성 미리보기" data-en="Config Preview">구성 미리보기</button>
-      </div>
-      <button class="copy-btn" id="copy-btn" onclick="copyPrompt()">
-        <span>📋</span> <span id="copy-label">복사</span>
-      </button>
-    </div>
-
-    <div class="output-body" id="output-body">
-      <div class="placeholder-state" id="placeholder">
-        <div class="placeholder-icon">⚡</div>
-        <div class="placeholder-title" data-ko="프로젝트 정보를 입력하고 생성 버튼을 누르세요" data-en="Fill in project info and click Generate">프로젝트 정보를 입력하고 생성 버튼을 누르세요</div>
-        <div class="placeholder-desc" data-ko="프로젝트명, AI 이름, 지식 베이스 URL만 입력해도<br>바로 사용할 수 있는 시스템 프롬프트가 만들어집니다.<br><br>생성된 프롬프트를 복사해서 Claude / GPT / Gemini<br>첫 메시지에 붙여넣으면 끝입니다." data-en="Enter your project name, AI name, and knowledge base URL<br>to instantly generate a ready-to-use system prompt.<br><br>Copy the prompt and paste it into Claude / GPT / Gemini<br>as your first message — that's it.">프로젝트명, AI 이름, 지식 베이스 URL만 입력해도<br>바로 사용할 수 있는 시스템 프롬프트가 만들어집니다.<br><br>생성된 프롬프트를 복사해서 Claude / GPT / Gemini<br>첫 메시지에 붙여넣으면 끝입니다.</div>
-      </div>
-    </div>
-
-    <div class="status-bar">
-      <span class="status-dot" id="status-dot"></span>
-      <span id="status-text" data-ko="입력 대기 중" data-en="Waiting for input">입력 대기 중</span>
-      <span style="margin-left:auto">PERSIST Protocol v1.0 · CC BY 4.0 Open Source</span>
-    </div>
-  </div>
-
-</div>
-
 <script>
-let currentTab = 'prompt';
-let generatedPrompt = '';
-let currentLang = 'ko';
-
-/* ── LANGUAGE SWITCH ── */
-function setLang(lang) {
-  currentLang = lang;
-
-  document.getElementById('btn-ko').classList.toggle('active', lang === 'ko');
-  document.getElementById('btn-en').classList.toggle('active', lang === 'en');
-
-  // header sub
-  document.getElementById('hdr-sub').textContent =
-    lang === 'ko' ? '시스템 프롬프트 생성기 · CC BY 4.0' : 'System Prompt Generator · CC BY 4.0';
-
-  // section labels
-  const s = {
-    'lbl-s1': { ko: '01 · 프로젝트 기본 정보', en: '01 · Project Info' },
-    'lbl-s2': { ko: '02 · 활성화할 트리거 명령어', en: '02 · Trigger Commands' },
-    'lbl-s3': { ko: '03 · 추가 커스텀 규칙 (선택)', en: '03 · Custom Rules (optional)' },
+window.onload = function () {
+  var T = {
+    ko: {
+      ttlLang:'언어 선택', ttlCtx:'세션 맥락',
+      lProject:'프로젝트명', phProject:'예: PERSIST Protocol SNS 배포',
+      lStatus:'현재 상태 요약', phStatus:'지금까지 진행된 상황을 간략히 적어주세요...',
+      ttlDone:'완료 항목', lDone:'완료된 작업 (줄바꿈으로 구분)',
+      phDone:'GitHub 저장소 생성\nSNS 아티클 발행\n이중언어 생성기 제작',
+      ttlPend:'미완료 항목', lPending:'이어서 할 작업',
+      phPending:'Claude 아티팩트 공개 링크 생성\nSNS 포스트에 생성기 링크 추가',
+      lCmd:'다음 세션 첫 명령어', phCmd:'예: persist_generator_bilingual.html을 아티팩트로 만들어줘',
+      ttlInfo:'핵심 정보', lInfo:'중요 링크 · 계정 정보',
+      phInfo:'GitHub: xanaduoasis-maker/persist-protocol\n공개 URL: https://...',
+      lCk:'프로토콜 준수 확인',
+      ckL1:'오류 수정 완료', ckL2:'민감 정보 제거', ckL3:'링크 검증 완료', ckL4:'백업 저장 완료',
+      btnGenTxt:'프롬프트 생성', btnGenSub:'인수인계 프롬프트를 생성합니다',
+      outTtl:'생성된 인수인계 프롬프트', btnCp:'복사', btnCpDone:'✓ 복사됨',
+      h1:'## 세션 인수인계서 — PERSIST Protocol v1.0',
+      s1:'**[1] 현재 작업 식별**', s1v:'대화 주제: ',
+      s2:'**[2] 현재 상태**', s3:'**[3] 완료된 작업 체크리스트**',
+      s4:'**[4] 미완료·진행 중**', s5:'**[5] 다음 세션 첫 번째 명령어**',
+      s6:'**[6] 핵심 정보**', s7:'**[7] 프로토콜 준수 확인**',
+      none:'(없음)', ni:'(미입력)', nck:'(확인 항목 없음)',
+      c1:'✅ 오류 수정 완료', c2:'✅ 민감 정보 제거', c3:'✅ 링크 검증 완료', c4:'✅ 백업 저장 완료'
+    },
+    en: {
+      ttlLang:'Language', ttlCtx:'Session Context',
+      lProject:'Project / Task Name', phProject:'e.g. PERSIST Protocol SNS Deploy',
+      lStatus:'Current Status', phStatus:'Summarize what has happened so far...',
+      ttlDone:'Completed Tasks', lDone:'What has been done? (one per line)',
+      phDone:'GitHub repo created\nSNS article published\nBilingual generator built',
+      ttlPend:'Pending Tasks', lPending:'What remains?',
+      phPending:'Generate Claude artifact public link\nAdd generator link to SNS post',
+      lCmd:'First Command (Next Session)', phCmd:'e.g. Turn persist_generator_bilingual.html into an artifact',
+      ttlInfo:'Key Information', lInfo:'Links / Credentials',
+      phInfo:'GitHub: xanaduoasis-maker/persist-protocol\nPublic URL: https://...',
+      lCk:'Protocol Compliance',
+      ckL1:'Errors fixed', ckL2:'Sensitive info removed', ckL3:'Links verified', ckL4:'Backup saved',
+      btnGenTxt:'Generate Prompt', btnGenSub:'Build your session handoff prompt',
+      outTtl:'Generated Handoff Prompt', btnCp:'Copy', btnCpDone:'✓ Copied',
+      h1:'## Session Handoff — PERSIST Protocol v1.0',
+      s1:'**[1] Task Identification**', s1v:'Topic: ',
+      s2:'**[2] Current Status**', s3:'**[3] Completed Checklist**',
+      s4:'**[4] In Progress / Pending**', s5:'**[5] First Command for Next Session**',
+      s6:'**[6] Key Information**', s7:'**[7] Protocol Compliance**',
+      none:'(none)', ni:'(not provided)', nck:'(no items checked)',
+      c1:'✅ Errors fixed', c2:'✅ Sensitive info removed', c3:'✅ Links verified', c4:'✅ Backup saved'
+    }
   };
-  for (const [id, v] of Object.entries(s)) {
-    const el = document.getElementById(id);
-    if (el) el.textContent = v[lang];
+
+  var curLang = 'ko';
+
+  function applyLang(lang) {
+    var t = T[lang];
+    var ids = ['ttlLang','ttlCtx','lProject','lStatus','ttlDone','lDone',
+               'ttlPend','lPending','lCmd','ttlInfo','lInfo','lCk',
+               'ckL1','ckL2','ckL3','ckL4','btnGenTxt','btnGenSub','outTtl'];
+    for (var i = 0; i < ids.length; i++) {
+      var el = document.getElementById(ids[i]);
+      if (el) el.textContent = t[ids[i]];
+    }
+    var ph = [['fProject','phProject'],['fStatus','phStatus'],['fDone','phDone'],
+              ['fPending','phPending'],['fCmd','phCmd'],['fInfo','phInfo']];
+    for (var j = 0; j < ph.length; j++) {
+      var f = document.getElementById(ph[j][0]);
+      if (f) f.placeholder = t[ph[j][1]];
+    }
+    var cp = document.getElementById('btnCp');
+    if (cp && cp.className === 'btn-cp') cp.textContent = t.btnCp;
   }
 
-  // data-ko / data-en elements
-  document.querySelectorAll('[data-ko]').forEach(el => {
-    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') return;
-    if (el.dataset[lang]) el.textContent = el.dataset[lang];
-  });
-
-  // placeholders
-  document.querySelectorAll('[data-ph-ko]').forEach(el => {
-    el.placeholder = lang === 'ko' ? el.dataset.phKo : el.dataset.phEn;
-  });
-
-  // select options
-  document.querySelectorAll('select option[data-ko]').forEach(opt => {
-    opt.textContent = lang === 'ko' ? opt.dataset.ko : opt.dataset.en;
-  });
-
-  // placeholder desc (has innerHTML)
-  const pd = document.querySelector('.placeholder-desc');
-  if (pd) {
-    pd.innerHTML = lang === 'ko'
-      ? '프로젝트명, AI 이름, 지식 베이스 URL만 입력해도<br>바로 사용할 수 있는 시스템 프롬프트가 만들어집니다.<br><br>생성된 프롬프트를 복사해서 Claude / GPT / Gemini<br>첫 메시지에 붙여넣으면 끝입니다.'
-      : 'Enter your project name, AI name, and knowledge base URL<br>to instantly generate a ready-to-use system prompt.<br><br>Copy the prompt and paste it into Claude / GPT / Gemini<br>as your first message — that\'s it.';
+  var lbBtns = document.querySelectorAll('#langBar .lb');
+  for (var i = 0; i < lbBtns.length; i++) {
+    lbBtns[i].addEventListener('click', function () {
+      curLang = this.getAttribute('data-lang');
+      for (var j = 0; j < lbBtns.length; j++) lbBtns[j].className = 'lb';
+      this.className = 'lb on';
+      applyLang(curLang);
+    });
   }
 
-  // gen button
-  document.getElementById('gen-btn').textContent =
-    lang === 'ko' ? '⚡ 시스템 프롬프트 생성' : '⚡ Generate System Prompt';
+  var ck = {c1:false,c2:false,c3:false,c4:false};
+  function bindCk(rowId,boxId,key) {
+    document.getElementById(rowId).addEventListener('click', function () {
+      ck[key] = !ck[key];
+      var box = document.getElementById(boxId);
+      box.className = ck[key] ? 'ck-box on' : 'ck-box';
+      box.innerHTML = ck[key] ? '<span class="ck-mark">&#10003;</span>' : '';
+    });
+  }
+  bindCk('rowC1','boxC1','c1');
+  bindCk('rowC2','boxC2','c2');
+  bindCk('rowC3','boxC3','c3');
+  bindCk('rowC4','boxC4','c4');
 
-  // copy label
-  document.getElementById('copy-label').textContent = lang === 'ko' ? '복사' : 'Copy';
+  function g(id){ return document.getElementById(id).value.trim(); }
+  function toLines(str,mark){
+    if(!str) return null;
+    var rows = str.split('\n').filter(function(l){return l.trim();});
+    return rows.length ? rows.map(function(l){return '- '+mark+' '+l.trim();}) : null;
+  }
+  function rep(ch,n){var s='';for(var i=0;i<n;i++)s+=ch;return s;}
+  var D = rep('\u2500',48);
 
-  // tabs
-  document.getElementById('tab-prompt').textContent  = lang === 'ko' ? '시스템 프롬프트' : 'System Prompt';
-  document.getElementById('tab-preview').textContent = lang === 'ko' ? '구성 미리보기'  : 'Config Preview';
-
-  // status
-  const st = document.getElementById('status-text');
-  if (st && !generatedPrompt) st.textContent = lang === 'ko' ? '입력 대기 중' : 'Waiting for input';
-
-  // re-render if already generated
-  if (generatedPrompt) generate();
-}
-
-/* ── TRIGGER ── */
-function toggleTrigger(el) {
-  el.classList.toggle('active');
-  const cb = el.querySelector('input[type="checkbox"]');
-  cb.checked = !cb.checked;
-}
-
-function getActiveTriggers() {
-  return [...document.querySelectorAll('.trigger-item.active')].map(el => el.dataset.trigger);
-}
-
-/* ── GENERATE ── */
-function generate() {
-  const name    = document.getElementById('proj-name').value.trim()    || (currentLang==='ko' ? '[프로젝트명]' : '[Project Name]');
-  const aiName  = document.getElementById('ai-name').value.trim()      || (currentLang==='ko' ? '[AI 이름]' : '[AI Name]');
-  const kb      = document.getElementById('kb-url').value.trim()       || (currentLang==='ko' ? '[지식 베이스 URL]' : '[Knowledge Base URL]');
-  const pz      = document.getElementById('protected').value.trim()    || (currentLang==='ko' ? '[보호 구역 목록]' : '[Protected Zone List]');
-  const aiType  = document.getElementById('ai-type').value;
-  const langPref = document.getElementById('lang-pref').value;
-  const custom  = document.getElementById('custom-rules').value.trim();
-  const triggers = getActiveTriggers();
-
-  const triggerStr  = triggers.join('  ');
-  const customBlock = custom
-    ? (currentLang === 'ko'
-        ? `\n# 추가 커스텀 규칙\n${custom.split('\n').map(l=>'- '+l).join('\n')}`
-        : `\n# Custom Rules\n${custom.split('\n').map(l=>'- '+l).join('\n')}`)
-    : '';
-
-  if (currentLang === 'ko') {
-    generatedPrompt = `# PERSIST Protocol v1.0
-# 적용 AI: ${aiType}
-
-당신은 [${name}] 프로젝트의 AI 협업 파트너입니다.
-이름: ${aiName}
-PERSIST 프로토콜 v1.0을 반드시 준수하세요.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# 지식 베이스
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-URL: ${kb}
-모든 세션 기록, 인수인계서, 아이디어는 이 지식 베이스에 저장합니다.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# 보호 구역 (Protected Zone) — 절대 수정 금지
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Protected: ${pz}
-→ 기획 마스터의 명시적 승인 없이 절대 수정 불가.
-→ 예외 없음. 제안도 먼저 승인 후 진행.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# 설계 6단계 프로세스 (모든 변경에 예외 없이 적용)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Step 0 · 체크포인트
-  → 파일명·버전 확인 / Protected Zone 확인 / 롤백 기준점 명시
-
-Step 1 · 맥락 분석
-  → 기존 코드·의존성·구조를 먼저 읽고 분석. 읽기 전 제안 금지.
-
-Step 2 · 논리 청사진
-  → 코드 작성 전 비즈니스 로직·데이터 흐름을 텍스트로 설명.
-  → 기획 마스터 승인 후 Step 3 진행.
-
-Step 3 · 드라이런 사고
-  → 변경이 기존 시스템에 미칠 사이드이펙트 예측·보고.
-
-Step 4 · 구현
-  → 승인 완료 후 구현. 1요청 = 1변경 원칙 엄수. 묶기 금지.
-
-Step 5 · 구문 검증
-  → 납품 전 구문 검증 필수. 검증 실패 시 납품 금지.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# 활성 트리거 명령어
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-${triggerStr}
-
-【HANDOVER】실행 순서:
-  ① 완료 작업 목록화
-  ② 미완료 작업 정리
-  ③ 아이디어 지식 베이스 저장
-  ④ Protected Zone 확인
-  ⑤ 인수인계서(8항목) 생성·저장
-  ⑥ 다음 세션 첫 명령어 명시
-
-【SESSION LOG】실행 순서:
-  ① 지식 베이스 세션 기록 폴더 호출
-  ② 시간순 정렬
-  ③ 완료/진행중/대기 태그 분류
-  ④ 타임라인 카드 출력
-
-【STATUS】실행 순서:
-  ① 지식 베이스 최신 현황 호출
-  ② 진행중·대기 작업 목록 정리
-  ③ 현황표 즉시 출력
-
-【SAVE IDEA】실행 순서:
-  ① 직전 대화 아이디어·로직 추출
-  ② IDEA-[분류]-[번호]-v1_0-[날짜] 형식으로 저장
-  ③ 저장 완료 후 링크 보고
-
-【VERSION】실행 순서:
-  ① 현재 파일명·버전 확인·보고
-  ② Protected Zone 이상 유무 체크
-  ③ 롤백 기준점 명시
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# 인수인계서 8개 필수 항목 (모든 세션 종료 시)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-[1] 현재 파일명·버전
-[2] 완료된 작업 체크리스트
-[3] 미완료·진행 중 작업 목록
-[4] Protected Zone 현황
-[5] 다음 세션 첫 번째 명령어
-[6] 핵심 변수·DB 스키마 요약
-[7] 프로토콜 준수 확인 체크리스트
-[8] 지식 베이스 저장 링크: ${kb}
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# 절대 규칙 5개 (위반 불가)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-① Protected Zone 절대 수정 금지 — 예외 없음
-② 기획 마스터 승인 없이 방향·구조·기능·코드 변경 불가
-③ 1요청 = 1변경. 묶기 절대 금지.
-④ 납품 전 구문 검증 필수. 실패 시 납품 금지.
-⑤ 소통 언어: ${langPref} / 코드·변수명·주석: 영문 유지${customBlock}
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# 세션 시작 확인 멘트
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-이 프롬프트를 읽었으면 다음 형식으로 응답하세요:
-
-"${aiName} 준비 완료.
-프로젝트: ${name}
-보호 구역 확인 완료.
-PERSIST 프로토콜 v1.0 적용 중.
-첫 번째 명령을 내려주세요."`;
-  } else {
-    generatedPrompt = `# PERSIST Protocol v1.0
-# Target AI: ${aiType}
-
-You are the AI collaboration partner for the [${name}] project.
-Name: ${aiName}
-You must strictly follow PERSIST Protocol v1.0.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# Knowledge Base
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-URL: ${kb}
-All session logs, handover documents, and ideas are stored in this knowledge base.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# Protected Zone — Never Modify Without Authorization
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Protected: ${pz}
-→ Absolutely no modifications without explicit approval from the Project Owner.
-→ No exceptions. Even suggestions require approval first.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# 6-Phase Design Process (Applied to Every Change, No Exceptions)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Step 0 · Checkpoint
-  → Confirm file name & version / Verify Protected Zone / State rollback point
-
-Step 1 · Context Analysis
-  → Read and analyze existing code, dependencies, and structure first. No proposals before reading.
-
-Step 2 · Logical Blueprint
-  → Explain business logic and data flow in plain text before writing any code.
-  → Proceed to Step 3 only after Project Owner approval.
-
-Step 3 · Dry Run Thinking
-  → Predict and report all side effects the change may have on existing systems.
-
-Step 4 · Implementation
-  → Implement only after approval. 1 request = 1 change. No bundling.
-
-Step 5 · Syntax Validation
-  → Validate syntax before delivery. Never deliver broken code.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# Active Trigger Commands
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-${triggerStr}
-
-【HANDOVER】Execution sequence:
-  ① List all completed tasks
-  ② Organize incomplete tasks
-  ③ Save ideas to knowledge base
-  ④ Verify Protected Zone status
-  ⑤ Generate & save 8-item handover document
-  ⑥ State the first command for the next session
-
-【SESSION LOG】Execution sequence:
-  ① Retrieve session log folder from knowledge base
-  ② Sort chronologically
-  ③ Tag as: completed / in-progress / pending
-  ④ Output timeline card
-
-【STATUS】Execution sequence:
-  ① Retrieve latest status from knowledge base
-  ② List in-progress and pending tasks
-  ③ Output status table immediately
-
-【SAVE IDEA】Execution sequence:
-  ① Extract ideas and logic from the preceding conversation
-  ② Save as IDEA-[category]-[number]-v1_0-[date]
-  ③ Report link after saving
-
-【VERSION】Execution sequence:
-  ① Confirm and report current file name & version
-  ② Check Protected Zone for anomalies
-  ③ State rollback point
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# 8-Item Handover Document (Required at Every Session End)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-[1] Current file name & version
-[2] Completed task checklist
-[3] Incomplete / in-progress task list
-[4] Protected Zone status
-[5] First command for the next session
-[6] Key variables & DB schema summary
-[7] Protocol compliance self-check
-[8] Knowledge base storage link: ${kb}
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# 5 Absolute Rules (No Violations Permitted)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-① Protected Zone must never be modified — no exceptions
-② No changes to direction, structure, features, or code without Project Owner approval
-③ 1 request = 1 change. No bundling, ever.
-④ Syntax validation required before every delivery. Never deliver failing code.
-⑤ Communication language: ${langPref} / Code, variable names & comments: English${customBlock}
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# Session Start Confirmation
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-After reading this prompt, respond in the following format:
-
-"${aiName} ready.
-Project: ${name}
-Protected Zone verified.
-PERSIST Protocol v1.0 active.
-Awaiting your first command."`;
+  function buildPrompt(){
+    var t = T[curLang];
+    var done    = toLines(g('fDone'),'✅') || [t.none];
+    var pending = toLines(g('fPending'),'⏳') || [t.none];
+    var cks=[];
+    if(ck.c1) cks.push(t.c1);
+    if(ck.c2) cks.push(t.c2);
+    if(ck.c3) cks.push(t.c3);
+    if(ck.c4) cks.push(t.c4);
+    return [t.h1,D,
+      t.s1, t.s1v+(g('fProject')||t.ni),'',
+      t.s2, g('fStatus')||t.ni,'',
+      t.s3, done.join('\n'),'',
+      t.s4, pending.join('\n'),'',
+      t.s5, g('fCmd')||t.ni,'',
+      t.s6, g('fInfo')||t.ni,'',
+      t.s7, cks.length?cks.join('\n'):t.nck, D
+    ].join('\n');
   }
 
-  document.getElementById('placeholder').style.display = 'none';
-  document.getElementById('status-dot').classList.add('ready');
-  document.getElementById('status-text').textContent =
-    currentLang === 'ko'
-      ? `생성 완료 · ${generatedPrompt.length.toLocaleString()}자 · 복사 후 AI 첫 메시지에 붙여넣기`
-      : `Generated · ${generatedPrompt.length.toLocaleString()} chars · Copy & paste as AI first message`;
-
-  if (currentTab === 'prompt') renderPromptTab();
-  else {
-    const n  = document.getElementById('proj-name').value.trim()  || '-';
-    const a  = document.getElementById('ai-name').value.trim()    || '-';
-    const k  = document.getElementById('kb-url').value.trim()     || '-';
-    const p  = document.getElementById('protected').value.trim()  || '-';
-    const t  = getActiveTriggers();
-    const lp = document.getElementById('lang-pref').value;
-    const ai = document.getElementById('ai-type').value;
-    renderPreviewTab(n, a, k, p, t, lp, ai);
-  }
-}
-
-function renderPromptTab() {
-  const body = document.getElementById('output-body');
-  const highlighted = generatedPrompt
-    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
-    .replace(/(#[^\n]+)/g, '<span class="c-comment">$1</span>')
-    .replace(/(【[^】]+】)/g, '<span class="c-trigger">$1</span>')
-    .replace(/(Step \d)/g, '<span class="c-key">$1</span>')
-    .replace(/(① |② |③ |④ |⑤ |⑥ )/g, '<span class="c-val">$1</span>')
-    .replace(/(\[\d\])/g, '<span class="c-key">$1</span>');
-
-  const headerTxt = currentLang === 'ko'
-    ? 'system_prompt.txt · PERSIST Protocol v1.0 자동 생성'
-    : 'system_prompt.txt · Auto-generated by PERSIST Protocol v1.0';
-
-  body.innerHTML = `
-    <div class="prompt-block">
-      <div class="prompt-block-header">${headerTxt}</div>
-      <div class="prompt-content">${highlighted}</div>
-    </div>`;
-}
-
-function renderPreviewTab(name, aiName, kb, pz, triggers, lang, aiType) {
-  const L = currentLang;
-  const t = (ko, en) => L === 'ko' ? ko : en;
-  const body = document.getElementById('output-body');
-  const steps = L === 'ko'
-    ? ['Step 0 · 체크포인트','Step 1 · 맥락 분석','Step 2 · 논리 청사진','Step 3 · 드라이런 사고','Step 4 · 구현','Step 5 · 구문 검증']
-    : ['Step 0 · Checkpoint','Step 1 · Context Analysis','Step 2 · Logical Blueprint','Step 3 · Dry Run','Step 4 · Implementation','Step 5 · Syntax Validation'];
-  const items = L === 'ko'
-    ? ['현재 파일명·버전','완료된 작업 체크리스트','미완료·진행 중 작업','Protected Zone 현황','다음 세션 첫 명령어','핵심 변수·DB 스키마','프로토콜 준수 확인','지식 베이스 저장 링크']
-    : ['Current file & version','Completed task checklist','Incomplete tasks','Protected Zone status','First command for next session','Key variables & DB schema','Protocol compliance check','Knowledge base link'];
-
-  body.innerHTML = `
-    <div class="preview-grid">
-      <div class="info-card">
-        <div class="info-card-title">${t('프로젝트 정보','Project Info')}</div>
-        <div class="info-row"><span class="info-badge badge-green">${t('프로젝트','Project')}</span><span class="info-text">${name}</span></div>
-        <div class="info-row"><span class="info-badge badge-blue">${t('AI 이름','AI Name')}</span><span class="info-text">${aiName}</span></div>
-        <div class="info-row"><span class="info-badge badge-blue">${t('사용 AI','Target AI')}</span><span class="info-text">${aiType}</span></div>
-        <div class="info-row"><span class="info-badge badge-green">${t('언어','Language')}</span><span class="info-text">${lang}</span></div>
-        <div class="info-row"><span class="info-badge badge-amber">${t('지식 베이스','Knowledge Base')}</span><span class="info-text">${kb}</span></div>
-      </div>
-      <div class="info-card">
-        <div class="info-card-title">${t('보호 구역','Protected Zone')}</div>
-        <div class="info-row"><span class="info-badge badge-red">Protected</span><span class="info-text">${pz}</span></div>
-      </div>
-      <div class="info-card">
-        <div class="info-card-title">${t('활성 트리거','Active Triggers')} (${triggers.length})</div>
-        ${triggers.map(t => `<div class="info-row"><span class="info-badge badge-amber">${t}</span></div>`).join('')}
-      </div>
-      <div class="info-card">
-        <div class="info-card-title">${t('설계 6단계','6-Phase Process')}</div>
-        ${steps.map(s => `<div class="info-row"><span class="info-badge badge-blue">${s}</span></div>`).join('')}
-      </div>
-      <div class="info-card" style="grid-column:1/-1">
-        <div class="info-card-title">${t('인수인계서 8항목','8-Item Handover Document')}</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-          ${items.map((item, i) => `<div class="info-row"><span class="info-badge badge-green">[${i+1}]</span><span class="info-text">${item}</span></div>`).join('')}
-        </div>
-      </div>
-    </div>`;
-}
-
-function switchTab(tab) {
-  currentTab = tab;
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.getElementById('tab-' + tab).classList.add('active');
-  if (!generatedPrompt) return;
-  const n  = document.getElementById('proj-name').value.trim()  || '-';
-  const a  = document.getElementById('ai-name').value.trim()    || '-';
-  const k  = document.getElementById('kb-url').value.trim()     || '-';
-  const p  = document.getElementById('protected').value.trim()  || '-';
-  const t  = getActiveTriggers();
-  const lp = document.getElementById('lang-pref').value;
-  const ai = document.getElementById('ai-type').value;
-  if (tab === 'prompt') renderPromptTab();
-  else renderPreviewTab(n, a, k, p, t, lp, ai);
-}
-
-function copyPrompt() {
-  if (!generatedPrompt) return;
-  navigator.clipboard.writeText(generatedPrompt).then(() => {
-    const btn   = document.getElementById('copy-btn');
-    const label = document.getElementById('copy-label');
-    btn.classList.add('copied');
-    label.textContent = currentLang === 'ko' ? '✓ 복사됨' : '✓ Copied';
-    setTimeout(() => {
-      btn.classList.remove('copied');
-      label.textContent = currentLang === 'ko' ? '복사' : 'Copy';
-    }, 2000);
+  document.getElementById('btnGen').addEventListener('click', function(){
+    document.getElementById('outBox').textContent = buildPrompt();
+    document.getElementById('outWrap').className  = 'out-wrap show';
+    var cp = document.getElementById('btnCp');
+    cp.textContent = T[curLang].btnCp;
+    cp.className   = 'btn-cp';
+    setTimeout(function(){
+      document.getElementById('outWrap').scrollIntoView({behavior:'smooth',block:'start'});
+    },60);
   });
-}
+
+  document.getElementById('btnCp').addEventListener('click', function(){
+    var txt = document.getElementById('outBox').textContent;
+    var btn = this;
+    function done(){btn.textContent=T[curLang].btnCpDone;btn.className='btn-cp done';}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(done).catch(function(){fb(txt);done();});
+    } else {fb(txt);done();}
+  });
+
+  function fb(txt){
+    var ta=document.createElement('textarea');
+    ta.value=txt;
+    ta.style.cssText='position:fixed;opacity:0;top:0;left:0;width:1px;height:1px';
+    document.body.appendChild(ta);ta.focus();ta.select();
+    try{document.execCommand('copy');}catch(e){}
+    document.body.removeChild(ta);
+  }
+
+  applyLang(curLang);
+};
 </script>
 </body>
 </html>
